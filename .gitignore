@@ -1,0 +1,60 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build klasörleri
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+
+# Kullanıcıya özel ayar dosyaları
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider veya diğer IDE dosyaları
+.idea/
+*.sln.iml
+
+# NuGet paketleri
+*.nupkg
+packages/
+*.snupkg
+
+# EF Migrations metadata
+Migrations/
+
+# Publish / build çıktıları
+publish/
+out/
+artifacts/
+
+# Log dosyaları
+*.log
+*.tlog
+
+# Local veritabanları
+*.mdf
+*.ldf
+*.sqlite
+*.db
+*.bak
+
+# Gizli ayarlar
+appsettings.Development.json
+appsettings.Local.json
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+
+# Node & npm dosyaları
+node_modules/
+wwwroot/lib/
+wwwroot/dist/
+
+# Yarn/NPM kilit dosyaları
+yarn.lock
+package-lock.json

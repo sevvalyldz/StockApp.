@@ -1,0 +1,94 @@
+﻿@model StockApp.Domain.Entities.Stock
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Stok Ekle";
+}
+
+<div class="card shadow p-4" style="max-width:700px;margin:30px auto;border-radius:12px;">
+    <h3 class="mb-4 text-center">Stok Ekle</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        
+        <div class="form-group mb-3">
+            <label asp-for="Name" class="form-label fw-bold">Stok Sınıfı *</label>
+            <input asp-for="Name" class="form-control" placeholder="Örn: Hammadde, Ürün, Ara Malzeme" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        
+        <div class="form-group mb-3">
+            <label asp-for="StockTypeId" class="form-label fw-bold">Stok Türü *</label>
+            <select asp-for="StockTypeId"
+                    class="form-select"
+                    asp-items="ViewBag.StockTypes">
+                <option value="">-- Tür Seçiniz --</option>
+            </select>
+            <span asp-validation-for="StockTypeId" class="text-danger"></span>
+        </div>
+
+        
+        <div class="form-group mb-3">
+            <label asp-for="StockUnitId" class="form-label fw-bold">Stok Birim Adı *</label>
+            <select asp-for="StockUnitId"
+                    class="form-select"
+                    asp-items="ViewBag.StockUnits">
+                <option value="">-- Birim Seçiniz --</option>
+            </select>
+            <span asp-validation-for="StockUnitId" class="text-danger"></span>
+        </div>
+
+        
+        <div class="form-group mb-3">
+            <label asp-for="Quantity" class="form-label fw-bold">Miktar *</label>
+            <input asp-for="Quantity" type="number" class="form-control" placeholder="Stok miktarını giriniz" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+
+       
+        <div class="form-group mb-3">
+            <label asp-for="ShelfInfo" class="form-label fw-bold">Raf Bilgisi</label>
+            <input asp-for="ShelfInfo" class="form-control" placeholder="Raf bilgisini giriniz" />
+            <span asp-validation-for="ShelfInfo" class="text-danger"></span>
+        </div>
+
+        
+        <div class="form-group mb-3">
+            <label asp-for="CabinetInfo" class="form-label fw-bold">Dolap Bilgisi</label>
+            <input asp-for="CabinetInfo" class="form-control" placeholder="Dolap bilgisini giriniz" />
+            <span asp-validation-for="CabinetInfo" class="text-danger"></span>
+        </div>
+
+       
+        <div class="form-group mb-4">
+            <label asp-for="CriticalQuantity" class="form-label fw-bold">Kritik Miktar</label>
+            <input asp-for="CriticalQuantity" type="number" class="form-control" placeholder="Minimum stok miktarını giriniz" />
+            <span asp-validation-for="CriticalQuantity" class="text-danger"></span>
+        </div>
+
+       
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-success me-2">
+                <i class="bi bi-plus-circle"></i> Stok Ekle
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">Kapat</a>
+        </div>
+    </form>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            title: "Başarılı!",
+            text: "@TempData["SuccessMessage"]",
+            icon: "success",
+            confirmButtonColor: "#198754",
+            confirmButtonText: "Tamam"
+        });
+    </script>
+}

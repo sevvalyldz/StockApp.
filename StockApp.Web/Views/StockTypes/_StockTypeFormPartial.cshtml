@@ -1,0 +1,7 @@
+﻿@model StockApp.Domain.Entities.StockType
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label fw-semibold">Stok Türü Adı</label>
+    <input asp-for="Name" class="form-control" id="Name" placeholder="Örn: Hammadde, Mamül..." />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>

@@ -1,0 +1,258 @@
+﻿@model List<StockApp.Domain.Entities.StockUnit>
+
+@{
+    ViewData["Title"] = "Stok Birimleri";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">📏 Stok Birimleri</h2>
+
+    <!-- 🔍 Arama Kutusu + Ekle Butonu -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <form method="get" class="d-flex align-items-center">
+            <div class="position-relative">
+                <i class="bi bi-search position-absolute text-secondary"
+                   style="left: 12px; top: 9px; font-size: 1.1rem;"></i>
+                <input type="text"
+                       name="search"
+                       value="@ViewBag.Search"
+                       class="form-control ps-5 py-2 border rounded-pill shadow-sm"
+                       placeholder="Birim adı veya koduyla arayın..."
+                       style="width: 320px; transition: all 0.3s ease;" />
+            </div>
+
+            <button type="submit" class="btn btn-outline-primary rounded-pill ms-3 px-4 py-2">
+                Ara
+            </button>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Search))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill ms-2 px-4 py-2">
+                    <i class="bi bi-x-circle"></i> Temizle
+                </a>
+            }
+        </form>
+
+        <button class="btn btn-success rounded-pill shadow-sm px-4 py-2" data-bs-toggle="modal" data-bs-target="#addStockUnitModal">
+            <i class="bi bi-plus-circle"></i> Yeni Birim Ekle
+        </button>
+    </div>
+
+    <!-- 📋 Tablo -->
+    <table id="stockUnitsTable" class="table table-bordered table-hover text-center align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Ad</th>
+                <th>Kod</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var unit in Model)
+            {
+                <tr class="@(unit.IsActive ? "" : "table-secondary")">
+                    <td>@unit.Id</td>
+                    <td>@unit.Name</td>
+                    <td>@unit.Code</td>
+                    <td>
+                        @if (unit.IsActive)
+                        {
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Pasif</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="javascript:void(0)" class="edit-btn" data-id="@unit.Id" title="Düzenle">
+                            <i class="bi bi-pencil-square text-primary fs-5 me-2"></i>
+                        </a>
+
+                        <form asp-action="ToggleStatus" asp-route-id="@unit.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-link p-0 border-0" title="Aktif/Pasif Değiştir">
+                                <i class="@(unit.IsActive ? "bi bi-toggle-on text-success" : "bi bi-toggle-off text-secondary") fs-5"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- 🎨 Geliştirilmiş Görsel Stil -->
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    h2 {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .table {
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: white;
+    }
+
+        .table thead th {
+            background-color: #212529;
+            color: #fff;
+            vertical-align: middle;
+            letter-spacing: 0.4px;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f1f3f5 !important;
+            transition: 0.2s ease-in-out;
+        }
+
+    .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: white;
+        box-shadow: 0 2px 6px rgba(13,110,253,0.3);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-success:hover {
+        box-shadow: 0 2px 8px rgba(25,135,84,0.4);
+    }
+
+    /* DataTables sayfalama görünümü */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0.4em 1em;
+        margin-left: 4px;
+        border-radius: 50px;
+        background-color: #f8f9fa !important;
+        border: 1px solid #dee2e6;
+    }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background-color: #0d6efd !important;
+            color: white !important;
+            border: none;
+        }
+
+    .dataTables_wrapper .dataTables_info {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 10px;
+    }
+</style>
+
+<!-- 🟩 Yeni Birim Modal -->
+<div class="modal fade" id="addStockUnitModal" tabindex="-1" aria-labelledby="addStockUnitModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0 rounded-4">
+            <div class="modal-header bg-primary text-white rounded-top-4">
+                <h5 class="modal-title fw-semibold" id="addStockUnitModalLabel"><i class="bi bi-plus-circle"></i> Yeni Stok Birimi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form asp-action="Create" method="post">
+                    <partial name="_StockUnitFormPartial" model="new StockApp.Domain.Entities.StockUnit()" />
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-success px-4"><i class="bi bi-save"></i> Kaydet</button>
+                        <button type="button" class="btn btn-secondary ms-2" data-bs-dismiss="modal">Kapat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🟨 Düzenleme Modal -->
+<div class="modal fade" id="editStockUnitModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0 rounded-4">
+            <div class="modal-header bg-warning text-dark rounded-top-4">
+                <h5 class="modal-title fw-semibold"><i class="bi bi-pencil-square"></i> Stok Birimi Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editStockUnitForm" asp-action="Edit" method="post">
+                    <input type="hidden" id="Edit_Id" name="Id" />
+                    <div class="mb-3">
+                        <label for="Edit_Name" class="form-label fw-semibold">Stok Birimi Adı</label>
+                        <input id="Edit_Name" name="Name" class="form-control" placeholder="Örn: Kutu, Adet, Kilogram..." />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Edit_Code" class="form-label fw-semibold">Birim Kodu</label>
+                        <input id="Edit_Code" name="Code" class="form-control" placeholder="Örn: ADT, KG..." />
+                    </div>
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-warning text-white px-4"><i class="bi bi-save"></i> Güncelle</button>
+                        <button type="button" class="btn btn-secondary ms-2" data-bs-dismiss="modal">Kapat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+
+            // 🔹 DataTable sıralama + sayfalama
+            $('#stockUnitsTable').DataTable({
+                language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                searching: false,
+                order: [[1, "asc"]],
+                pageLength: 10,
+                columnDefs: [
+                    { orderable: false, targets: [4] }
+                ]
+            });
+
+            // 🔹 Düzenleme modal doldurma
+            $(".edit-btn").click(function() {
+                const id = $(this).data("id");
+                $.get(`/StockUnits/GetUnit/${id}`, function(data) {
+                    $("#Edit_Id").val(data.id);
+                    $("#Edit_Name").val(data.name);
+                    $("#Edit_Code").val(data.code);
+                    $("#editStockUnitModal").modal("show");
+                });
+            });
+        });
+    </script>
+
+    @if (TempData["DuplicateMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "warning",
+                title: "Uyarı",
+                text: "@TempData["DuplicateMessage"]",
+                confirmButtonText: "Tamam"
+            });
+        </script>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Başarılı",
+                text: "@TempData["SuccessMessage"]",
+                confirmButtonText: "Tamam"
+            });
+        </script>
+    }
+}

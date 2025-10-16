@@ -1,0 +1,22 @@
+﻿@model StockApp.Domain.Entities.StockType
+
+@{
+    ViewData["Title"] = "Yeni Stok Türü";
+}
+
+<div class="card shadow p-4" style="max-width: 600px; margin: 30px auto;">
+    <h3 class="mb-3 text-center">Yeni Stok Türü Ekle</h3>
+
+    <form asp-action="Create" method="post">
+        <div class="form-group mb-3">
+            <label asp-for="Name" class="form-label fw-bold">Tür Adı</label>
+            <input asp-for="Name" class="form-control" placeholder="Örn: Hammadde, Mamül" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-success me-2">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Geri</a>
+        </div>
+    </form>
+</div>

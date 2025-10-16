@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="container text-center mt-5">
+    <h2 class="text-danger">Bir hata oluştu 😢</h2>
+    <p class="lead">@ViewBag.ErrorMessage</p>
+    <p>Status Code: <strong>@ViewBag.StatusCode</strong></p>
+    <a href="/" class="btn btn-primary mt-3">Ana Sayfaya Dön</a>
+</div>

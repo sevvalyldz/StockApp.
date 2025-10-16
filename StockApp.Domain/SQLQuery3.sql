@@ -1,0 +1,2 @@
+﻿ALTER TABLE Stocks DROP CONSTRAINT FK_Stocks_StockUnits_StockUnitId;
+ALTER TABLE Stocks DROP CONSTRAINT FK_Stocks_StockTypes_StockTypeId;

@@ -1,0 +1,262 @@
+﻿@model List<StockApp.Domain.Entities.Stock>
+
+@{
+    ViewData["Title"] = "Stok Listesi";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">📦 Stok Listesi</h2>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <form method="get" class="d-flex align-items-center">
+            <div class="position-relative">
+                <i class="bi bi-search position-absolute text-secondary"
+                   style="left: 12px; top: 9px; font-size: 1.1rem;"></i>
+                <input type="text"
+                       name="search"
+                       value="@ViewBag.Search"
+                       class="form-control ps-5 py-2 border rounded-pill shadow-sm"
+                       placeholder="Stok adı, kodu, türü veya birimiyle arayın..."
+                       style="width: 320px; transition: all 0.3s ease;" />
+            </div>
+
+            <button type="submit" class="btn btn-outline-primary rounded-pill ms-3 px-4 py-2">
+                Ara
+            </button>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Search))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill ms-2 px-4 py-2">
+                    <i class="bi bi-x-circle"></i> Temizle
+                </a>
+            }
+        </form>
+
+        <!-- ✅ Modalı açan buton -->
+        <button class="btn btn-success rounded-pill shadow-sm px-4 py-2"
+                data-bs-toggle="modal"
+                data-bs-target="#addStockModal">
+            <i class="bi bi-plus-circle"></i> Yeni Stok Ekle
+        </button>
+    </div>
+
+    <!-- 📋 Stok tablosu -->
+    <div id="stocksContainer">
+        <table id="stocksTable" class="table table-bordered table-hover text-center align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Kod</th>
+                    <th>Ad</th>
+                    <th>Tür</th>
+                    <th>Birim</th>
+                    <th>Miktar</th>
+                    <th>Kritik Miktar</th>
+                    <th>Fiyat</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        bool kritikDurum = item.CriticalQuantity.HasValue && item.Quantity < item.CriticalQuantity;
+                        <tr class="@(kritikDurum ? "table-danger" : "")">
+                            <td>@item.Code</td>
+                            <td>@item.Name</td>
+                            <td>@item.StockType?.Name</td>
+                            <td>@item.StockUnit?.Name</td>
+                            <td>@item.Quantity</td>
+                            <td>@(item.CriticalQuantity?.ToString("N0") ?? "-")</td>
+                            <td>@(item.Price.HasValue ? item.Price.Value.ToString("C2", new System.Globalization.CultureInfo("tr-TR")) : "-")</td>
+                            <td>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-warning edit-btn" data-id="@item.Id">
+                                    <i class="bi bi-pencil-square"></i> Düzenle
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger ms-2">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-muted">Sonuç bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @await Html.PartialAsync("_EditModal", new StockApp.Domain.Entities.Stock())
+</div>
+
+<!-- ✅ Yeni Stok Ekle Modal -->
+<div class="modal fade" id="addStockModal" tabindex="-1" aria-labelledby="addStockModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0 rounded-4">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addStockModalLabel">
+                    <i class="bi bi-box-seam"></i> Yeni Stok Ekle
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form id="addStockForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Stok Adı</label>
+                            <input type="text" name="Name" class="form-control shadow-sm" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Stok Kodu</label>
+                            <input type="text" name="Code" class="form-control shadow-sm" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tür</label>
+                            <select name="StockTypeId" class="form-select shadow-sm" asp-items="ViewBag.StockTypes" required>
+                                <option selected disabled>Tür Seçiniz</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Birim</label>
+                            <select name="StockUnitId" class="form-select shadow-sm" asp-items="ViewBag.StockUnits" required>
+                                <option selected disabled>Birim Seçiniz</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Miktar</label>
+                            <input type="number" name="Quantity" class="form-control shadow-sm" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kritik Miktar</label>
+                            <input type="number" name="CriticalQuantity" class="form-control shadow-sm" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Fiyat (₺)</label>
+                            <input type="number" step="0.01" name="Price" class="form-control shadow-sm" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-success px-4">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: white;
+        box-shadow: 0 2px 6px rgba(13,110,253,0.3);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-success:hover {
+        box-shadow: 0 2px 8px rgba(25,135,84,0.4);
+    }
+
+    table {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .table-danger {
+        background-color: #ffeaea !important;
+    }
+
+    .modal-content {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-body {
+        background-color: #f8f9fa;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+
+            // 📊 DataTable
+            $('#stocksTable').DataTable({
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
+                },
+                searching: false,
+                order: [[1, "asc"]],
+                pageLength: 10,
+                columnDefs: [
+                    { orderable: false, targets: [7] }
+                ]
+            });
+
+            // 🧩 Düzenleme butonu
+            $(".edit-btn").click(function() {
+                const id = $(this).data("id");
+                $.get(`/Stocks/GetById/${id}`, function(data) {
+                    $("#editId").val(data.id);
+                    $("#editName").val(data.name);
+                    $("#editCode").val(data.code);
+                    $("#editPrice").val(data.price);
+                    $("#editStockTypeId").val(data.stockTypeId);
+                    $("#editStockUnitId").val(data.stockUnitId);
+                    $("#editStockModal").modal("show");
+                });
+            });
+
+            // ➕ Yeni Stok Ekle (AJAX)
+            $("#addStockForm").on("submit", function(e) {
+                e.preventDefault();
+                const formData = $(this).serialize();
+
+                $.post("/Stocks/Create", formData)
+                    .done(function() {
+                        $("#addStockModal").modal("hide");
+                        Swal.fire({
+                            icon: "success",
+                            title: "Başarılı!",
+                            text: "Yeni stok başarıyla eklendi.",
+                            confirmButtonText: "Tamam",
+                            confirmButtonColor: "#198754"
+                        }).then(() => {
+                            location.reload();
+                        });
+                    })
+                    .fail(function() {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Hata!",
+                            text: "Stok eklenirken bir hata oluştu.",
+                            confirmButtonColor: "#dc3545"
+                        });
+                    });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,2 @@
+﻿ALTER TABLE Stocks
+DROP COLUMN Code;

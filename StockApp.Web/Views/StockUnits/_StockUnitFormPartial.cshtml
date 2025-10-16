@@ -1,0 +1,65 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="row">
+    <!-- 🆕 Eklenen Alan -->
+    <div class="col-md-6 mb-3">
+        <label for="Name" class="form-label fw-semibold">Stok Birimi Adı *</label>
+        <input id="Name" name="Name" class="form-control" placeholder="Örn: Adet, Kutu, Metre..." required />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="Code" class="form-label fw-semibold">Birim Kodu (Tekil)</label>
+        <input id="Code" name="Code" class="form-control" required />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="StockTypeId" class="form-label fw-semibold">Stok Türü</label>
+        <select id="StockTypeId" name="StockTypeId" class="form-select">
+            <option value="">-- Seçiniz --</option>
+            @if (ViewBag.Types != null)
+            {
+                foreach (var type in (IEnumerable<dynamic>)ViewBag.Types)
+                {
+                    <option value="@type.Id">@type.Name</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="Type" class="form-label fw-semibold">Tür</label>
+        <input id="Type" name="Type" class="form-control" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="Description" class="form-label fw-semibold">Açıklama</label>
+        <input id="Description" name="Description" class="form-control" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="PurchasePrice" class="form-label fw-semibold">Alış Fiyatı</label>
+        <input id="PurchasePrice" name="PurchasePrice" type="number" step="0.01" class="form-control" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="PurchaseCurrency" class="form-label fw-semibold">Alış Fiyatı Para Birimi</label>
+        <input id="PurchaseCurrency" name="PurchaseCurrency" class="form-control" placeholder="Örn: TL, USD" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="SalePrice" class="form-label fw-semibold">Satış Fiyatı</label>
+        <input id="SalePrice" name="SalePrice" type="number" step="0.01" class="form-control" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="SaleCurrency" class="form-label fw-semibold">Satış Fiyatı Para Birimi</label>
+        <input id="SaleCurrency" name="SaleCurrency" class="form-control" placeholder="Örn: TL, USD" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="PaperRange" class="form-label fw-semibold">Kağıt Aralığı</label>
+        <input id="PaperRange" name="PaperRange" class="form-control" />
+    </div>
+</div>
